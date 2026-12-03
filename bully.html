@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>goija — Zwartlakpakket (Permanente Inkt · Geen Zware Stappen)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #A31C1C;
+      --accent-hover: #7f1515;
+      --accent-soft: #fef2f2;
+      --border: #cbd5e1;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #fca5a5;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button, select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.btn-primary:hover { background-color: var(--accent-hover); color: #ffffff; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.25rem;
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    #doc-canvas {
+      padding: 1.25rem;
+      min-height: 300px;
+      max-height: 55vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    /* DE ONOMKEERBARE ZWARTE INKT (GEEN UNMASK, GEEN HOVER-LEK) */
+    .redact-mask {
+      background-color: #000000 !important;
+      color: #000000 !important;
+      border-radius: 2px;
+      padding: 0 4px;
+      user-select: none;
+      cursor: default;
+    }
+
+    .redact-mask::after {
+      content: " [" attr(data-reason) "]";
+      color: #ffffff;
+      background-color: #000000;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0 4px;
+    }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">§</div>
+      <span>goija — Zwartlakpakket (Permanente Inkt)</span>
+      <span class="badge" id="mask-count">0 lakkingen</span>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="custom-text" placeholder="Typ of plak hier tekst..." style="flex:1; min-width:260px;">
+      <button type="button" id="btn-load-text" class="btn-primary">Laad tekst</button>
+      <button type="button" id="btn-wipe" style="color:#b91c1c; border-color:#fca5a5;">Alles wissen</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="card">
+      <div class="controls">
+        <select id="reason-select">
+          <option value="Art. 11a Aw">Art. 11a Aw (Geheimhouding)</option>
+          <option value="AVG PII">AVG PII (Persoonsgegevens)</option>
+          <option value="Vertrouwelijk">Vertrouwelijk</option>
+        </select>
+        <button type="button" id="btn-redact-sel" class="btn-primary">⬛ Lak selectie (Permanente Inkt)</button>
+        <button type="button" data-auto="email">E-mail</button>
+        <button type="button" data-auto="phone">Telefoon</button>
+        <button type="button" data-auto="bsn">BSN / Getal</button>
+        <button type="button" id="btn-export" class="btn-primary" style="margin-left:auto;">⬇ Exporteer definitief gelakt (.txt)</button>
+      </div>
+
+      <article id="doc-canvas" contenteditable="true" spellcheck="false">Typ of laad hier een tekststuk. Selecteer tekst en klik op 'Lak selectie' om permanent zwarte inkt aan te brengen. De inkt kan er niet meer af (geen ongedaan-maken knop, geen unmask).</article>
+    </main>
+  </div>
+
+  <footer>
+    <span>goija · Permanente Inkt Zwartlakpakket (Geen zware stappen, onomkeerbaar)</span>
+    <span>Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.</span>
+  </footer>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    function updateCount() {
+      const n = el("doc-canvas").querySelectorAll(".redact-mask").length;
+      el("mask-count").textContent = `${n} lakking(en)`;
+    }
+
+    function createPermanentMask(text, reason) {
+      const span = document.createElement("span");
+      span.className = "redact-mask";
+      span.dataset.reason = reason;
+      span.textContent = text;
+      // Bewust GEEN click-listener of unmask toegevoegd: de inkt kan er niet meer af!
+      return span;
+    }
+
+    el("btn-load-text").addEventListener("click", () => {
+      const t = el("custom-text").value.trim();
+      if (t) {
+        el("doc-canvas").textContent = t;
+        el("custom-text").value = "";
+        updateCount();
+      }
+    });
+
+    el("btn-wipe").addEventListener("click", () => {
+      el("doc-canvas").textContent = "";
+      updateCount();
+    });
+
+    el("btn-redact-sel").addEventListener("click", () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!el("doc-canvas").contains(range.commonAncestorContainer)) return;
+
+      const text = sel.toString();
+      if (!text.trim()) return;
+
+      range.deleteContents();
+      range.insertNode(createPermanentMask(text, el("reason-select").value));
+      sel.removeAllRanges();
+      updateCount();
+    });
+
+    document.querySelectorAll("[data-auto]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.auto;
+        const reason = el("reason-select").value;
+        let rx = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+        if (key === "phone") rx = /(?:\+31|0)[\s-]?(?:6[\s-]?\d{8}|\d{2,3}[\s-]?\d{6,7})\b/g;
+        if (key === "bsn") rx = /\b\d{9}\b/g;
+
+        const walker = document.createTreeWalker(el("doc-canvas"), NodeFilter.SHOW_TEXT, {
+          acceptNode: n => n.parentElement.closest(".redact-mask") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+        });
+        const nodes = []; let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+
+        nodes.forEach(node => {
+          const val = node.nodeValue;
+          rx.lastIndex = 0;
+          let m, last = 0;
+          const frag = document.createDocumentFragment();
+          let matched = false;
+          while ((m = rx.exec(val)) !== null) {
+            matched = true;
+            if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+            frag.appendChild(createPermanentMask(m[0], reason));
+            last = m.index + m[0].length;
+          }
+          if (matched) {
+            if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+          }
+        });
+        updateCount();
+      });
+    });
+
+    el("btn-export").addEventListener("click", () => {
+      const clone = el("doc-canvas").cloneNode(true);
+      clone.querySelectorAll(".redact-mask").forEach(span => {
+        const len = Math.max(4, Math.min(14, (span.textContent || "").length));
+        span.replaceWith("█".repeat(len) + ` [${span.dataset.reason || "GELAKT"}]`);
+      });
+      const blob = new Blob([clone.textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "definitief_gelakt.txt";
+      a.click();
+      setTimeout(() => URL.revokeOutputDir?.() || URL.revokeObjectURL(url), 1000);
+    });
+
+    updateCount();
+  </script>
+</body>
+</html>
