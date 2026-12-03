@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'self' blob:; frame-src blob:; connect-src 'self' http://127.0.0.1:*;">
+  <title>goija — Unified Suite (Schone Start · Zonder Voorbeelddossiers)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #A31C1C;
+      --accent-hover: #7f1515;
+      --accent-soft: #fef2f2;
+      --accent-border: #fca5a5;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    body.large-font { font-size: 19px; }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 2px solid var(--accent);
+      padding: 0.65rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .badge.ok { background-color: var(--ok-soft); color: var(--ok); border-color: #86efac; }
+    .badge.warn { background-color: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+    .badge.danger { background-color: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.35rem 0.68rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.12s ease;
+    }
+
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-primary { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    button.btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); color: #ffffff; }
+    button.btn-danger { background-color: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    button.btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #ffffff; }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      flex: 1;
+      max-width: 1850px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      padding: 0.55rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .tab-btn.active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    .tab-pane {
+      display: none;
+      padding: 0.95rem;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .tab-pane.active { display: flex; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-box .val {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .box-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+    }
+
+    .output-pre {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.7rem;
+      min-height: 130px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .output-dark {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 6px;
+      padding: 0.75rem;
+      min-height: 160px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    textarea.code {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      padding: 0.85rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background-color: var(--surface);
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      background-color: var(--surface);
+      max-height: 380px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { padding: 0.48rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background-color: var(--bg); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; }
+    tbody tr:hover { background-color: var(--accent-soft); }
+    td.mono { font-family: var(--font-mono); font-size: 0.76rem; word-break: break-all; }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .tracker-link {
+      display: block;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+    }
+    .tracker-link:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    .tracker-link span { display: block; font-size: 0.7rem; font-weight: 400; color: var(--muted); }
+
+    .finding {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.35rem 0.55rem;
+      border-radius: 4px;
+      border-left: 3px solid var(--warn);
+      background-color: var(--warn-soft);
+    }
+    .finding.high { border-left-color: var(--danger); background-color: var(--danger-soft); }
+    .finding.clean { border-left-color: var(--ok); background-color: var(--ok-soft); }
+
+    .cvss-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.4rem;
+    }
+    .cvss-grid label { display: flex; flex-direction: column; font-size: 0.74rem; font-weight: 600; color: var(--muted); gap: 0.2rem; }
+
+    #redact-canvas {
+      padding: 1rem;
+      min-height: 260px;
+      max-height: 45vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .redact-mask {
+      background-color: #000000 !important;
+      color: #000000 !important;
+      border-radius: 2px;
+      padding: 0 3px;
+      user-select: none;
+      cursor: pointer;
+    }
+    .redact-mask::after {
+      content: " [" attr(data-reason) "]";
+      color: #ffffff;
+      background-color: #000000;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0 3px;
+    }
+    body.xray-mode .redact-mask {
+      background-color: rgba(163, 28, 28, 0.16) !important;
+      color: var(--accent) !important;
+      border: 1px dashed var(--accent);
+      user-select: text;
+    }
+    body.xray-mode .redact-mask::after { background-color: var(--accent); color: #ffffff; }
+
+    footer {
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.55rem 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">G</div>
+      <span>goija — Unified Suite</span>
+      <span class="badge" id="stream-count-badge">Streams: 0</span>
+      <span class="badge" id="record-count-badge">Docs: 0</span>
+      <span class="badge ok" id="audit-badge">Audit: 0</span>
+    </div>
+
+    <div class="controls">
+      <input type="file" id="global-import-input" multiple style="display:none;">
+      <input type="file" id="global-folder-input" webkitdirectory directory multiple style="display:none;">
+      <button type="button" id="btn-global-import" class="btn-primary">+ Bestanden / Streams laden</button>
+      <button type="button" id="btn-global-folder">📂 Map scannen</button>
+      <button type="button" id="btn-export-all">⬇ Export Suite (.json)</button>
+      <button type="button" id="btn-font-toggle" title="Tekstgrootte aanpassen">A+</button>
+      <button type="button" id="btn-wipe-all" class="btn-danger">☢️ Wis alles &amp; logs</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="streams">📡 Data Streams &amp; Files</button>
+        <button type="button" class="tab-btn" data-tab="redact">⬛ Zwartlakpakket (NOvA)</button>
+        <button type="button" class="tab-btn" data-tab="rdap">📄 JSON / RDAP</button>
+        <button type="button" class="tab-btn" data-tab="provenance">📅 Datum &amp; Herkomst</button>
+        <button type="button" class="tab-btn" data-tab="timeline">🕒 Tijdlijn</button>
+        <button type="button" class="tab-btn" data-tab="osint">🛰️ OSINT Toolkit</button>
+        <button type="button" class="tab-btn" data-tab="lean">λ Lean 4 &amp; LeanBugs</button>
+        <button type="button" class="tab-btn" data-tab="webaudit">🧱 WebAudit &amp; Blue Team</button>
+        <button type="button" class="tab-btn" data-tab="redteam">🎯 Red Team &amp; CVSS</button>
+        <button type="button" class="tab-btn" data-tab="inspector">🔬 Browser Inspector</button>
+        <button type="button" class="tab-btn" data-tab="trackers">🌐 W3C / IETF / Trackers</button>
+        <button type="button" class="tab-btn" data-tab="audit">🛡️ Beheer &amp; Audittrail</button>
+      </div>
+
+      <!-- TAB 1: DATA STREAMS & FILES INSPECTOR -->
+      <section class="tab-pane active" id="tab-streams">
+        <div class="summary-grid" id="stream-summary"></div>
+
+        <div class="drop-zone" id="stream-drop-zone">
+          Sleep bestanden (<code>.pdf</code>, <code>.json</code>, <code>.lean</code>, <code>.html</code>, <code>.txt</code>, <code>.eml</code>, <code>.jpg</code>, <code>.png</code>, <code>.R</code>) hierheen om ze lokaal chunk-voor-chunk via <code>ReadableStream</code> te inspecteren (Magic Bytes, Hex-dump, Shannon-entropie, SHA-256/SHA-1 en metadata).
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>Geïnspecteerde Bestanden &amp; Streams</span>
+              <button type="button" id="btn-clear-streams" class="btn-danger">Wis lijst</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bestand</th>
+                    <th>Magic / Type</th>
+                    <th>Grootte</th>
+                    <th>Entropie</th>
+                    <th>Chunks</th>
+                  </tr>
+                </thead>
+                <tbody id="streams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">
+              <span>Diepe Stream-, Hex- &amp; Metadata-inspectie</span>
+              <span class="badge" id="stream-active-badge">Leeg</span>
+            </div>
+            <div id="stream-detail" class="output-dark">Schone werkruimte. Laad een bestand of map om te inspecteren.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ZWARTLAKPAKKET (NOVA / ART. 11A AW / AVG / WOO) -->
+      <section class="tab-pane" id="tab-redact">
+        <div class="box">
+          <div class="box-title">
+            <span>⬛ Advocaten Zwartlakpakket (Art. 11a Aw · Gedragsregels · AVG · Woo)</span>
+            <div class="controls">
+              <span class="badge" id="redact-count-badge">0 lakkingen</span>
+              <button type="button" id="btn-xray-toggle">👁️ X-Ray: UIT</button>
+            </div>
+          </div>
+          <div class="controls">
+            <input type="file" id="redact-file-input" accept=".txt,.md,.eml,.json,.html" style="display:none;">
+            <button type="button" id="btn-redact-load" class="btn-primary">📂 Laad tekststuk</button>
+            <select id="redact-reason">
+              <option value="Art. 11a Aw">Art. 11a Aw (Geheimhoudingsplicht)</option>
+              <option value="Gedragsregel 3">Gedragsregel 3 (Vertrouwelijkheid)</option>
+              <option value="Gedragsregel 26">Gedragsregel 26 (Confraterneel)</option>
+              <option value="AVG Art. 6/9">AVG Art. 6/9 (Persoonsgegevens)</option>
+              <option value="Woo 5.1.2.e">Woo Art. 5.1.2.e (Levenssfeer)</option>
+            </select>
+            <button type="button" id="btn-redact-sel" class="btn-primary">⬛ Lak selectie</button>
+            <button type="button" id="btn-redact-pii">⚡ Bulk lak PII (BSN/IBAN/E-mail/Tel)</button>
+            <button type="button" id="btn-redact-clear" class="btn-danger">Wis tekst</button>
+          </div>
+          <div class="controls">
+            <label style="font-size:0.8rem;"><input type="checkbox" id="chk-eye-1"> 1e Oog (Behandelend)</label>
+            <label style="font-size:0.8rem;"><input type="checkbox" id="chk-eye-2"> 2e Oog (Confrère / X-Ray)</label>
+            <button type="button" id="btn-redact-export" class="btn-primary" disabled>⬇ Irreversibele Export (.txt)</button>
+          </div>
+        </div>
+        <div id="redact-canvas" contenteditable="true" spellcheck="false" aria-label="Zwartlak werkveld"></div>
+      </section>
+
+      <!-- TAB 3: JSON / RDAP -->
+      <section class="tab-pane" id="tab-rdap">
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>JSON / RDAP Invoer</span>
+              <div class="controls">
+                <button type="button" id="btn-parse-json" class="btn-primary">▶ Analyseer JSON / RDAP</button>
+                <button type="button" id="btn-export-rdap">⬇ Export JSON</button>
+              </div>
+            </div>
+            <textarea id="json-input" class="code" rows="12" spellcheck="false" placeholder="Plak hier RDAP- of JSON-data, of laad een .json bestand..."></textarea>
+          </div>
+
+          <div class="box">
+            <div class="box-title">
+              <span>RDAP / DNSSEC / Redaction Analyse</span>
+              <span class="badge" id="rdap-dnssec-badge">Geen data</span>
+            </div>
+            <div id="rdap-summary" class="output-pre" style="max-height: 360px;">Nog geen JSON of RDAP-data geladen.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DATUM & HERKOMST -->
+      <section class="tab-pane" id="tab-provenance">
+        <div class="summary-grid" id="prov-summary"></div>
+        <div class="controls">
+          <input type="search" id="search-input" placeholder="Zoek op bestand, datum, afzender, kenmerk..." style="flex:1; min-width:240px;">
+          <select id="filter-source">
+            <option value="all">Alle herkomsten</option>
+            <option value="BaseNet CRM">BaseNet CRM</option>
+            <option value="Directe e-mail">Directe e-mail</option>
+            <option value="Lokaal bestand">Lokaal bestand</option>
+          </select>
+          <select id="sort-select">
+            <option value="date-asc">Datum (Oudste eerst)</option>
+            <option value="date-desc">Datum (Nieuwste eerst)</option>
+            <option value="name">Bestandsnaam (A–Z)</option>
+          </select>
+          <label style="font-size:0.82rem; display:inline-flex; align-items:center; gap:0.3rem;">
+            <input type="checkbox" id="chk-hide-dups">
+            <span>Verberg duplicaten</span>
+          </label>
+          <button type="button" id="btn-export-csv">⬇ CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bestand</th>
+                <th>Documentdatum</th>
+                <th>Herkomst / Systeem</th>
+                <th>Afzender &rarr; Ontvanger (+ CC)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="provenance-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: TIJDLIJN -->
+      <section class="tab-pane" id="tab-timeline">
+        <div class="controls">
+          <input type="text" id="tl-dt" placeholder="YYYY-MM-DD HH:MM" style="width:165px;">
+          <input type="text" id="tl-type" placeholder="Type (bijv. E-mail, Print)" style="width:160px;">
+          <input type="text" id="tl-desc" placeholder="Omschrijving gebeurtenis..." style="flex:1; min-width:200px;">
+          <input type="text" id="tl-file" placeholder="Bronbestand" style="width:170px;">
+          <button type="button" id="btn-add-tl" class="btn-primary">+ Voeg toe</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:165px;">Datum &amp; Tijd</th>
+                <th style="width:140px;">Type</th>
+                <th>Gebeurtenis &amp; Herkomst</th>
+                <th>Bronbestand</th>
+              </tr>
+            </thead>
+            <tbody id="timeline-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 6: OSINT TOOLKIT -->
+      <section class="tab-pane" id="tab-osint">
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>🔎 IOC &amp; Entiteiten Extractor (Defang / Refang)</span>
+              <span class="badge" id="ioc-count-badge">0 items</span>
+            </div>
+            <textarea id="ioc-input" class="code" rows="5" placeholder="Plak tekst, e-mail, logs of JSON..."></textarea>
+            <div class="controls">
+              <button type="button" id="btn-extract-iocs" class="btn-primary">Extraheer IOC's</button>
+              <button type="button" id="btn-defang">🛡️ Defang</button>
+              <button type="button" id="btn-refang">Refang</button>
+              <button type="button" id="btn-copy-iocs">📋 Kopieer</button>
+            </div>
+            <div id="ioc-output" class="output-pre"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title"><span>✉️ E-mail Header &amp; SPF / DKIM / DMARC Analyzer</span></div>
+            <textarea id="header-input" class="code" rows="5" placeholder="Plak ruwe RFC 5322 e-mailheaders..."></textarea>
+            <div class="controls">
+              <button type="button" id="btn-parse-headers" class="btn-primary">Analyseer Headers</button>
+              <button type="button" id="btn-clear-headers">Wis</button>
+            </div>
+            <div id="header-output" class="output-pre"></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title"><span>⏱️ Forensische Timestamp &amp; Tijdzone Converter (UTC &harr; Europe/Amsterdam)</span></div>
+          <div class="controls">
+            <input type="text" id="ts-input" placeholder="Unix epoch, ISO-8601 of datumtekst..." style="flex:1; min-width:220px;">
+            <button type="button" id="btn-convert-ts" class="btn-primary">Converteer</button>
+            <button type="button" id="btn-now-ts">Nu</button>
+          </div>
+          <div id="ts-output" class="output-pre" style="min-height:70px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 7: LEAN 4 & LEANBUGS -->
+      <section class="tab-pane" id="tab-lean">
+        <div class="box">
+          <div class="box-title">
+            <span>λ Lean 4 (.lean) Verificatie &amp; LeanBugs Audit</span>
+            <span class="badge" id="lean-status-badge">Leeg</span>
+          </div>
+          <div class="controls">
+            <input type="text" id="lean-filename" placeholder="naam.lean" style="width:200px;">
+            <button type="button" id="btn-verify-lean" class="btn-primary">▶ Verifieer .lean</button>
+            <button type="button" id="btn-download-lean">⬇ Download .lean</button>
+            <input type="text" id="lean-server-url" value="http://127.0.0.1:8080/verify" style="width:210px;">
+            <button type="button" id="btn-lean-server">🔌 Lokale Server</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>.lean Broncode</span></div>
+            <textarea id="lean-editor" class="code" rows="12" spellcheck="false" placeholder="-- Plak of importeer hier een .lean bestand..."></textarea>
+          </div>
+          <div class="box">
+            <div class="box-title"><span>Lean 4 Infoview &amp; LeanBugs Diagnostiek</span></div>
+            <div id="lean-infoview" class="output-dark">Gereed. Laad of typ Lean 4 code om te verifiëren.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: WEBAUDIT & BLUE TEAM -->
+      <section class="tab-pane" id="tab-webaudit">
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>🧱 WebAudit: HTTP Security Headers &amp; Cookies</span></div>
+            <textarea id="wa-headers" class="code" rows="6" placeholder="Plak HTTP response headers..."></textarea>
+            <button type="button" id="btn-wa-scan" class="btn-primary">🔍 Audit Headers &amp; Cookies</button>
+            <div id="wa-results" style="display:flex; flex-direction:column; gap:0.35rem;"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title"><span>🔵 Blue Team: Sigma YAML Generator</span></div>
+            <div class="controls">
+              <input type="text" id="sigma-domain" placeholder="Voer domein of indicator in..." style="flex:1;">
+              <button type="button" id="btn-bt-sigma" class="btn-primary">Genereer Sigma YAML</button>
+            </div>
+            <div id="bt-output" class="output-pre"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: RED TEAM & CVSS -->
+      <section class="tab-pane" id="tab-redteam">
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title">
+              <span>🔴 CVSS v3.1 Base Score Calculator</span>
+              <span class="badge" id="cvss-badge">0.0 · None</span>
+            </div>
+            <div class="cvss-grid">
+              <label>AV<select id="c-av"><option value="N" selected>Network</option><option value="A">Adjacent</option><option value="L">Local</option><option value="P">Physical</option></select></label>
+              <label>AC<select id="c-ac"><option value="L" selected>Low</option><option value="H">High</option></select></label>
+              <label>PR<select id="c-pr"><option value="N" selected>None</option><option value="L">Low</option><option value="H">High</option></select></label>
+              <label>UI<select id="c-ui"><option value="N" selected>None</option><option value="R">Required</option></select></label>
+              <label>S<select id="c-s"><option value="U" selected>Unchanged</option><option value="C">Changed</option></select></label>
+              <label>C<select id="c-c"><option value="N" selected>None</option><option value="L">Low</option><option value="H">High</option></select></label>
+              <label>I<select id="c-i"><option value="N" selected>None</option><option value="L">Low</option><option value="H">High</option></select></label>
+              <label>A<select id="c-a"><option value="N" selected>None</option><option value="L">Low</option><option value="H">High</option></select></label>
+            </div>
+            <div class="output-pre" id="cvss-vec" style="min-height:auto;"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title"><span>🔐 UTF-8 Codec &amp; Offline JWT Inspector</span></div>
+            <textarea id="rt-input" class="code" rows="4" placeholder="Tekst, Base64, URL of JWT..."></textarea>
+            <div class="controls">
+              <button type="button" data-rt="b64e">Base64 Enc</button>
+              <button type="button" data-rt="b64d">Base64 Dec</button>
+              <button type="button" data-rt="urle">URL Enc</button>
+              <button type="button" data-rt="urld">URL Dec</button>
+              <button type="button" data-rt="jwt" class="btn-primary">Inspecteer JWT</button>
+            </div>
+            <div id="rt-output" class="output-pre"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10: BROWSER INSPECTOR -->
+      <section class="tab-pane" id="tab-inspector">
+        <div class="controls">
+          <button type="button" id="btn-inspect-dom" class="btn-primary">DOM &amp; CSP</button>
+          <button type="button" id="btn-inspect-storage">Opslag &amp; Cookies</button>
+          <button type="button" id="btn-inspect-perf">Performance &amp; Resources</button>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>Navigator, Security &amp; CSP</span></div>
+            <div id="insp-env" class="output-pre"></div>
+          </div>
+          <div class="box">
+            <div class="box-title"><span>Inspectiedetail</span></div>
+            <div id="insp-detail" class="output-dark"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 11: W3C / IETF / OSINT TRACKERS -->
+      <section class="tab-pane" id="tab-trackers">
+        <div class="box">
+          <div class="box-title"><span>🔎 Dynamische Zoekterm voor Trackers</span></div>
+          <div class="controls">
+            <input type="text" id="tracker-query" placeholder="Voer domein, IP, RFC of CVE in..." style="flex:1; min-width:220px;">
+            <button type="button" id="btn-update-trackers" class="btn-primary">Genereer links</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div class="box-title"><span>🏛️ W3C &amp; IETF Bugtrackers</span></div>
+            <div class="link-grid" id="w3c-ietf-links"></div>
+          </div>
+          <div class="box">
+            <div class="box-title"><span>🛰️ OSINT &amp; Bug Bounty Trackers</span></div>
+            <div class="link-grid" id="osint-bb-links"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 12: BEHEER & AUDITTRAIL -->
+      <section class="tab-pane" id="tab-audit">
+        <div class="controls">
+          <button type="button" id="btn-verify-audit" class="btn-primary">✓ Verifieer SHA-256 Keten</button>
+          <button type="button" id="btn-export-audit">⬇ Export Audit (.json)</button>
+          <button type="button" id="btn-wipe-audit" class="btn-danger">🧹 Wis Audittrail</button>
+        </div>
+        <div id="audit-status" class="finding clean">✓ Schone start — nog geen auditregels.</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:45px;">#</th>
+                <th style="width:160px;">Tijdstip (ISO)</th>
+                <th style="width:125px;">Actie</th>
+                <th>Details</th>
+                <th style="width:155px;">SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>goija · Unified Suite (Schone Start · Lokaal-Eerst · Geen Voorbeelddossiers)</span>
+    <span>Ontwerp en ontwikkeling: Bedrijven en overheid hebben geen toestemming tot gebruik van deze code.</span>
+  </footer>
+
+  <script>
+    const el = id => document.getElementById(id);
+
+    let streams = [];
+    let records = [];
+    let timeline = [];
+    let auditTrail = [];
+    let auditQueue = Promise.resolve();
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function downloadBlob(content, mime, filename) {
+      const url = URL.createObjectURL(new Blob([content], { type: mime }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function hashHex(algo, data) {
+      const buf = typeof data === "string" ? new TextEncoder().encode(data) : data;
+      const hashBuffer = await crypto.subtle.digest(algo, buf);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function recordAudit(action, details) {
+      auditQueue = auditQueue.then(async () => {
+        const index = auditTrail.length + 1;
+        const timestamp = new Date().toISOString();
+        const prevHash = auditTrail.length ? auditTrail[auditTrail.length - 1].hash : "0".repeat(64);
+        const hash = await hashHex("SHA-256", `${index}|${timestamp}|${action}|${details}|${prevHash}`);
+        auditTrail.push({ index, timestamp, action, details, prevHash, hash });
+        renderAudit();
+      });
+      return auditQueue;
+    }
+
+    // 1. DATA STREAMS & FILES INSPECTOR
+    function detectMagic(bytes) {
+      const hex = Array.from(bytes.slice(0, 8)).map(b => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+      if (hex.startsWith("25 50 44 46")) return "PDF (%PDF)";
+      if (hex.startsWith("FF D8 FF")) return "JPEG";
+      if (hex.startsWith("89 50 4E 47")) return "PNG";
+      if (hex.startsWith("50 4B 03 04")) return "ZIP / Office";
+      if (hex.startsWith("47 49 46 38")) return "GIF";
+      if (hex.startsWith("7B") || hex.startsWith("5B")) return "JSON / Tekst";
+      return "Tekst / Binair";
+    }
+
+    function computeEntropy(freq, total) {
+      if (!total) return 0;
+      let h = 0;
+      for (let i = 0; i < 256; i++) {
+        if (freq[i] > 0) {
+          const p = freq[i] / total;
+          h -= p * Math.log2(p);
+        }
+      }
+      return h;
+    }
+
+    function formatHexDump(bytes) {
+      const slice = bytes.slice(0, 128);
+      let out = "";
+      for (let i = 0; i < slice.length; i += 16) {
+        const chunk = slice.slice(i, i + 16);
+        const hex = Array.from(chunk).map(b => b.toString(16).padStart(2, "0")).join(" ").padEnd(47, " ");
+        const asc = Array.from(chunk).map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".").join("");
+        out += `${i.toString(16).padStart(4, "0")}  ${hex}  |${asc}|\n`;
+      }
+      return out;
+    }
+
+    async function inspectFileStream(file) {
+      const reader = file.stream().getReader();
+      let chunks = 0, totalBytes = 0;
+      const freq = new Uint32Array(256);
+      const collected = [];
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks++;
+        totalBytes += value.byteLength;
+        for (let i = 0; i < value.length; i++) freq[value[i]]++;
+        collected.push(value);
+      }
+
+      const full = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const c of collected) { full.set(c, offset); offset += c.byteLength; }
+
+      const sha256 = await hashHex("SHA-256", full);
+      const sha1 = await hashHex("SHA-1", full);
+      const magic = detectMagic(full);
+      const entropy = computeEntropy(freq, totalBytes);
+      const hexDump = formatHexDump(full);
+
+      const sample = full.slice(0, 200000);
+      let ascii = "";
+      for (let i = 0; i < sample.length; i++) {
+        ascii += (sample[i] >= 32 && sample[i] <= 126) || sample[i] === 10 ? String.fromCharCode(sample[i]) : " ";
+      }
+
+      const meta = [];
+      ["Author", "Creator", "Producer", "CreationDate", "ModDate", "Title"].forEach(t => {
+        const m = ascii.match(new RegExp(`/${t}\\s*\\(([^)]{1,120})\\)`));
+        if (m) meta.push(`PDF /${t}: ${m[1]}`);
+      });
+      ["xmp:CreatorTool", "xmp:CreateDate", "tiff:Make", "tiff:Model"].forEach(t => {
+        const m = ascii.match(new RegExp(`<${t}[^>]*>([^<]{1,120})</${t}>`));
+        if (m) meta.push(`XMP ${t}: ${m[1]}`);
+      });
+
+      const entry = {
+        name: file.name,
+        mime: file.type || "onbekend",
+        magic,
+        size: totalBytes,
+        chunks,
+        entropy: entropy.toFixed(3),
+        sha256,
+        sha1,
+        lastModified: new Date(file.lastModified).toISOString(),
+        hexDump,
+        meta
+      };
+
+      streams.unshift(entry);
+      renderStreams();
+      showStreamDetail(entry);
+
+      // Voeg ook toe aan Datum & Herkomst register
+      const isTextLike = /\.(txt|md|eml|json|html|lean|r|csv)$/i.test(file.name);
+      const textContent = isTextLike ? new TextDecoder().decode(full) : ascii;
+      const fromM = textContent.match(/^(?:Van|From):\s*(.+)$/im);
+      const toM = textContent.match(/^(?:Aan|To):\s*(.+)$/im);
+      const ccM = textContent.match(/^Cc:\s*(.+)$/im);
+      const isBaseNet = /basenet\.nl/i.test(textContent);
+
+      records.unshift({
+        filename: file.name,
+        docDateISO: entry.lastModified.slice(0, 19),
+        docDateLabel: new Date(file.lastModified).toLocaleString("nl-NL"),
+        sourceType: isBaseNet ? "BaseNet CRM" : (fromM ? "Directe e-mail" : "Lokaal bestand"),
+        from: fromM ? fromM[1].trim() : "—",
+        to: toM ? toM[1].trim() : "—",
+        cc: ccM ? ccM[1].trim() : "—",
+        isDuplicate: streams.filter(s => s.sha256 === sha256).length > 1
+      });
+      renderProvenance();
+
+      if (file.name.toLowerCase().endsWith(".json")) {
+        el("json-input").value = textContent;
+        analyzeRdapJson();
+      } else if (file.name.toLowerCase().endsWith(".lean")) {
+        el("lean-filename").value = file.name;
+        el("lean-editor").value = textContent;
+        verifyLean();
+      }
+
+      await recordAudit("STREAM_INSPECT", `${file.name} (${magic}, ${chunks} chunks, SHA-256:${sha256.slice(0, 12)}…)`);
+    }
+
+    function renderStreams() {
+      el("stream-count-badge").textContent = `Streams: ${streams.length}`;
+      const totalSize = streams.reduce((a, s) => a + s.size, 0);
+      const totalChunks = streams.reduce((a, s) => a + s.chunks, 0);
+      el("stream-summary").innerHTML = `
+        <div class="stat-box"><strong>Geïnspecteerde bestanden</strong><div class="val">${streams.length}</div></div>
+        <div class="stat-box"><strong>Totaal volume</strong><div class="val">${(totalSize / 1024).toFixed(1)} KB</div></div>
+        <div class="stat-box"><strong>Verwerkte stream-chunks</strong><div class="val">${totalChunks}</div></div>
+      `;
+
+      const tbody = el("streams-tbody");
+      tbody.innerHTML = "";
+      if (!streams.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Geen bestanden geladen.</td></tr>`;
+        return;
+      }
+      streams.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.style.cursor = "pointer";
+        tr.innerHTML = `
+          <td class="mono"><strong>${escapeHtml(s.name)}</strong></td>
+          <td><span class="badge">${escapeHtml(s.magic)}</span></td>
+          <td class="mono">${(s.size / 1024).toFixed(1)} KB</td>
+          <td class="mono">${s.entropy}</td>
+          <td class="mono">${s.chunks}</td>
+        `;
+        tr.addEventListener("click", () => showStreamDetail(s));
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showStreamDetail(s) {
+      el("stream-active-badge").textContent = s.name;
+      el("stream-detail").textContent =
+        `Bestand:       ${s.name}\n` +
+        `Magic Bytes:   ${s.magic} (MIME: ${s.mime})\n` +
+        `Grootte:       ${s.size} bytes (${s.chunks} ReadableStream chunks)\n` +
+        `Entropie:      ${s.entropy} bits/byte\n` +
+        `Gewijzigd:     ${s.lastModified}\n` +
+        `SHA-256:       ${s.sha256}\n` +
+        `SHA-1:         ${s.sha1}\n\n` +
+        `=== METADATA (PDF / EXIF / XMP) ===\n${s.meta.length ? s.meta.join("\n") : "Geen ingebedde PDF/XMP-tags gevonden."}\n\n` +
+        `=== HEX HEADER (Eerste 128 bytes) ===\n${s.hexDump}`;
+    }
+
+    // 2. ZWARTLAKPAKKET
+    function createMaskSpan(text, reason) {
+      const span = document.createElement("span");
+      span.className = "redact-mask";
+      span.dataset.reason = reason;
+      span.title = "Klik om lakking ongedaan te maken";
+      span.textContent = text;
+      span.addEventListener("click", () => {
+        span.replaceWith(document.createTextNode(span.textContent));
+        el("redact-canvas").normalize();
+        updateRedactCount();
+      });
+      return span;
+    }
+
+    function updateRedactCount() {
+      const n = el("redact-canvas").querySelectorAll(".redact-mask").length;
+      el("redact-count-badge").textContent = `${n} lakking(en)`;
+    }
+
+    function updateFourEyes() {
+      el("btn-redact-export").disabled = !(el("chk-eye-1").checked && el("chk-eye-2").checked);
+    }
+
+    function buildIrreversibleText() {
+      const clone = el("redact-canvas").cloneNode(true);
+      clone.querySelectorAll(".redact-mask").forEach(span => {
+        const len = Math.max(4, Math.min(14, (span.textContent || "").length));
+        span.replaceWith("█".repeat(len) + ` [${span.dataset.reason || "GELAKT"}]`);
+      });
+      return clone.textContent;
+    }
+
+    // 3. JSON / RDAP
+    function analyzeRdapJson() {
+      const raw = el("json-input").value.trim();
+      if (!raw) { el("rdap-summary").textContent = "Nog geen JSON of RDAP-data geladen."; return; }
+      try {
+        const data = JSON.parse(raw);
+        const domain = data.ldhName || data.name || "JSON-object";
+        const signed = Boolean(data.secureDNS && data.secureDNS.delegationSigned);
+        el("rdap-dnssec-badge").className = signed ? "badge ok" : "badge warn";
+        el("rdap-dnssec-badge").textContent = signed ? "DNSSEC: Signed" : "DNSSEC: n.v.t.";
+
+        let out = `=== OBJECT: ${domain} (${data.objectClassName || "JSON"}) ===\n`;
+        if (data.status) out += `Status: ${data.status.join(", ")}\n`;
+        if (data.events) { out += `\n=== DATUMS ===\n`; data.events.forEach(ev => { out += `- ${ev.eventAction}: ${ev.eventDate}\n`; }); }
+        if (data.nameservers) { out += `\n=== NAMESERVERS ===\n`; data.nameservers.forEach(ns => { out += `- ${ns.ldhName}\n`; }); }
+        if (data.entities) {
+          out += `\n=== ENTITEITEN ===\n`;
+          data.entities.forEach(ent => {
+            const fn = ent.vcardArray?.[1]?.find(v => v[0] === "fn")?.[3] || "—";
+            out += `- [${(ent.roles || []).join(",")}] ${ent.handle || "—"} | ${fn}\n`;
+          });
+        }
+        el("rdap-summary").textContent = out;
+        recordAudit("RDAP_PARSE", domain);
+      } catch (err) {
+        el("rdap-summary").textContent = `JSON Parse Fout: ${err.message}`;
+      }
+    }
+
+    // 4. DATUM & HERKOMST + TIJDLIJN
+    function renderProvenance() {
+      el("record-count-badge").textContent = `Docs: ${records.length}`;
+      el("prov-summary").innerHTML = `
+        <div class="stat-box"><strong>Documenten</strong><div class="val">${records.length}</div></div>
+        <div class="stat-box"><strong>BaseNet CRM</strong><div class="val">${records.filter(r => r.sourceType === "BaseNet CRM").length}</div></div>
+        <div class="stat-box"><strong>Duplicaten (SHA-256)</strong><div class="val">${records.filter(r => r.isDuplicate).length}</div></div>
+      `;
+
+      const q = el("search-input").value.trim().toLowerCase();
+      const src = el("filter-source").value;
+      const hideDups = el("chk-hide-dups").checked;
+      const sort = el("sort-select").value;
+
+      let list = records.filter(r => {
+        if (src !== "all" && r.sourceType !== src) return false;
+        if (hideDups && r.isDuplicate) return false;
+        if (q && ![r.filename, r.docDateLabel, r.sourceType, r.from, r.to].join(" ").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === "date-asc") return (a.docDateISO || "").localeCompare(b.docDateISO || "");
+        if (sort === "date-desc") return (b.docDateISO || "").localeCompare(a.docDateISO || "");
+        return a.filename.localeCompare(b.filename);
+      });
+
+      const tbody = el("provenance-tbody");
+      tbody.innerHTML = "";
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Geen documenten geladen.</td></tr>`;
+        return;
+      }
+      list.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><strong>${escapeHtml(r.filename)}</strong></td>
+          <td class="mono">${escapeHtml(r.docDateLabel)}</td>
+          <td><span class="badge">${escapeHtml(r.sourceType)}</span></td>
+          <td style="font-size:0.77rem;"><strong>Van:</strong> ${escapeHtml(r.from)}<br><strong>Aan:</strong> ${escapeHtml(r.to)}${r.cc && r.cc !== "—" ? `<br><strong>CC:</strong> ${escapeHtml(r.cc)}` : ""}</td>
+          <td>${r.isDuplicate ? `<span class="badge warn">Duplicaat</span>` : `<span class="badge ok">Uniek</span>`}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderTimeline() {
+      const tbody = el("timeline-tbody");
+      tbody.innerHTML = "";
+      if (!timeline.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Tijdlijn is leeg.</td></tr>`;
+        return;
+      }
+      timeline.forEach(i => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="mono"><strong>${escapeHtml(i.dt)}</strong></td><td><span class="badge">${escapeHtml(i.type)}</span></td><td>${escapeHtml(i.desc)}</td><td class="mono">${escapeHtml(i.files)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 5. OSINT, LEAN 4, WEBAUDIT, CVSS, INSPECTOR, TRACKERS
+    function extractIOCs() {
+      const text = el("ioc-input").value;
+      const uniq = a => [...new Set((a || []).map(s => s.trim()))];
+      const emails = uniq(text.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g));
+      const urls = uniq(text.match(/\bhttps?:\/\/[^\s"'<>]+/gi));
+      const ipv4 = uniq(text.match(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g));
+      const domains = uniq(text.match(/\b(?:[a-z0-9-]+\.)+(?:nl|com|org|net|eu|io|be|de)\b/gi));
+      const hashes = uniq(text.match(/\b[a-f0-9]{64}\b/gi));
+      const total = emails.length + urls.length + ipv4.length + domains.length + hashes.length;
+      el("ioc-count-badge").textContent = `${total} items`;
+      el("ioc-output").textContent = `E-MAILS (${emails.length}): ${emails.join(", ") || "—"}\nURL'S (${urls.length}): ${urls.join(", ") || "—"}\nIPv4 (${ipv4.length}): ${ipv4.join(", ") || "—"}\nDOMEINEN (${domains.length}): ${domains.join(", ") || "—"}\nSHA-256 (${hashes.length}): ${hashes.join(", ") || "—"}`;
+    }
+
+    function analyzeEmailHeaders() {
+      const raw = el("header-input").value;
+      if (!raw.trim()) return;
+      const unfolded = raw.replace(/\r?\n[ \t]+/g, " ");
+      const hops = [];
+      const auth = (unfolded.match(/Authentication-Results:[^\r\n]+/i) || [""])[0];
+      unfolded.split(/\r?\n/).forEach(l => { if (/^Received:/i.test(l)) hops.push(l.slice(9).trim()); });
+      const spf = (auth.match(/spf=(pass|fail|softfail|neutral|none)/i) || [])[1] || "onbekend";
+      const dkim = (auth.match(/dkim=(pass|fail|none)/i) || [])[1] || "onbekend";
+      const dmarc = (auth.match(/dmarc=(pass|fail|none)/i) || [])[1] || "onbekend";
+      el("header-output").textContent = `SPF: ${spf} | DKIM: ${dkim} | DMARC: ${dmarc}\n\nReceived Hops (${hops.length}):\n${hops.map((h, i) => `#${i + 1}: ${h}`).join("\n") || "Geen"}`;
+    }
+
+    function convertTimestamp(val) {
+      const s = String(val || "").trim();
+      if (!s) return;
+      const d = /^\d{10}$/.test(s) ? new Date(Number(s) * 1000) : /^\d{13}$/.test(s) ? new Date(Number(s)) : new Date(s);
+      if (isNaN(d.getTime())) { el("ts-output").textContent = "Ongeldige timestamp."; return; }
+      const nl = new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", dateStyle: "full", timeStyle: "medium" }).format(d);
+      el("ts-output").textContent = `UTC:  ${d.toISOString()}\nNL:   ${nl}\nUnix: ${Math.floor(d.getTime() / 1000)}`;
+    }
+
+    function verifyLean() {
+      const src = el("lean-editor").value;
+      if (!src.trim()) { el("lean-status-badge").className = "badge"; el("lean-status-badge").textContent = "Leeg"; el("lean-infoview").textContent = "Geen Lean 4 code aanwezig."; return; }
+      const stripped = src.replace(/\/-[\s\S]*?-\//g, m => m.replace(/[^\n]/g, " "));
+      const decls = [], warns = [], errs = [];
+      let p = 0, b = 0, k = 0;
+      stripped.split("\n").forEach((line, i) => {
+        const clean = line.replace(/--.*$/, "").replace(/"(?:\\.|[^"\\])*"/g, '""');
+        const ln = i + 1;
+        const m = clean.match(/^\s*(theorem|lemma|def|structure|inductive|axiom|example)\s+([A-Za-z0-9_']+)?/);
+        if (m) decls.push(`[r.${ln}] ${m[1]} ${m[2] || ""}`);
+        ["sorry", "admit", "axiom", "unsafe"].forEach(w => { if (new RegExp(`\\b${w}\\b`).test(clean)) warns.push(`r.${ln}: '${w}'`); });
+        for (const ch of clean) {
+          if (ch === "(") p++; else if (ch === ")") p--;
+          if (ch === "{") b++; else if (ch === "}") b--;
+          if (ch === "[") k++; else if (ch === "]") k--;
+        }
+      });
+      if (p !== 0 || b !== 0 || k !== 0) errs.push(`Ongebalanceerde haakjes: ()=${p}, {}=${b}, []=${k}`);
+      const badge = el("lean-status-badge");
+      badge.className = errs.length ? "badge danger" : warns.length ? "badge warn" : "badge ok";
+      badge.textContent = errs.length ? "Fout" : warns.length ? `${warns.length} LeanBug/TCB` : "0 sorry · OK";
+      el("lean-infoview").textContent = `Declaraties (${decls.length}):\n${decls.join("\n") || "—"}\n\nFouten: ${errs.join("; ") || "Geen"}\nWaarschuwingen: ${warns.join(", ") || "Geen"}`;
+      recordAudit("LEAN_VERIFY", `${el("lean-filename").value || "naamloos.lean"} (${decls.length} decls)`);
+    }
+
+    function runWebAudit() {
+      const raw = el("wa-headers").value, out = el("wa-results");
+      out.innerHTML = "";
+      const h = {};
+      raw.split("\n").forEach(l => { const i = l.indexOf(":"); if (i > 0) h[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); });
+      [["content-security-policy", "CSP"], ["strict-transport-security", "HSTS"], ["x-content-type-options", "nosniff"], ["x-frame-options", "X-Frame-Options"]].forEach(([k, lbl]) => {
+        const d = document.createElement("div");
+        d.className = h[k] ? "finding clean" : "finding high";
+        d.textContent = h[k] ? `✓ Aanwezig: ${lbl}` : `⚠ Ontbrekend: ${lbl}`;
+        out.appendChild(d);
+      });
+    }
+
+    function calcCvss() {
+      const av = { N: 0.85, A: 0.62, L: 0.55, P: 0.2 }[el("c-av").value];
+      const ac = { L: 0.77, H: 0.44 }[el("c-ac").value];
+      const ui = { N: 0.85, R: 0.62 }[el("c-ui").value];
+      const S = el("c-s").value;
+      const pr = (S === "U" ? { N: 0.85, L: 0.62, H: 0.27 } : { N: 0.85, L: 0.68, H: 0.50 })[el("c-pr").value];
+      const cia = { N: 0, L: 0.22, H: 0.56 };
+      const iss = 1 - ((1 - cia[el("c-c").value]) * (1 - cia[el("c-i").value]) * (1 - cia[el("c-a").value]));
+      const imp = S === "U" ? 6.42 * iss : 7.52 * (iss - 0.029) - 3.25 * Math.pow(iss - 0.02, 15);
+      const exp = 8.22 * av * ac * pr * ui;
+      const roundup = v => { const n = Math.round(v * 100000); return n % 10000 === 0 ? n / 100000 : (Math.floor(n / 10000) + 1) / 10; };
+      const score = imp > 0 ? roundup(Math.min((S === "U" ? 1 : 1.08) * (imp + exp), 10)) : 0;
+      const sev = score >= 9 ? "Critical" : score >= 7 ? "High" : score >= 4 ? "Medium" : score > 0 ? "Low" : "None";
+      el("cvss-badge").className = score >= 7 ? "badge danger" : score >= 4 ? "badge warn" : "badge ok";
+      el("cvss-badge").textContent = `${score.toFixed(1)} · ${sev}`;
+      el("cvss-vec").textContent = `CVSS:3.1/AV:${el("c-av").value}/AC:${el("c-ac").value}/PR:${el("c-pr").value}/UI:${el("c-ui").value}/S:${S}/C:${el("c-c").value}/I:${el("c-i").value}/A:${el("c-a").value}`;
+    }
+
+    function utf8ToB64(s) { let b = ""; new TextEncoder().encode(s).forEach(x => b += String.fromCharCode(x)); return btoa(b); }
+    function b64ToUtf8(s) { const n = s.trim().replace(/-/g, "+").replace(/_/g, "/"); return new TextDecoder().decode(Uint8Array.from(atob(n + "=".repeat((4 - (n.length % 4)) % 4)), c => c.charCodeAt(0))); }
+
+    function runBrowserInspector(mode = "dom") {
+      const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "Geen";
+      el("insp-env").textContent = `UA: ${navigator.userAgent}\nSecureCtx: ${window.isSecureContext} | Nodes: ${document.getElementsByTagName("*").length}\nCSP: ${csp}`;
+      if (mode === "storage") el("insp-detail").textContent = `localStorage: ${Object.keys(localStorage).length} | sessionStorage: ${Object.keys(sessionStorage).length} | cookie: ${document.cookie || "(leeg)"}`;
+      else if (mode === "perf") {
+        const res = performance.getEntriesByType("resource");
+        el("insp-detail").textContent = `Externe resources: ${res.length}\n` + (res.map(r => `- ${r.name}`).join("\n") || "100% lokaal.");
+      } else {
+        el("insp-detail").textContent = `<script>: ${document.querySelectorAll("script").length} | <iframe>: ${document.querySelectorAll("iframe").length} | <meta>: ${document.querySelectorAll("meta").length}`;
+      }
+    }
+
+    function renderTrackers() {
+      const q = el("tracker-query").value.trim(), enc = encodeURIComponent(q);
+      const fill = (id, list) => {
+        const box = el(id); box.innerHTML = "";
+        list.forEach(([t, s, h]) => {
+          const a = document.createElement("a"); a.className = "tracker-link"; a.href = h; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.innerHTML = `${escapeHtml(t)} ↗<span>${escapeHtml(s)}</span>`; box.appendChild(a);
+        });
+      };
+      fill("w3c-ietf-links", [
+        ["W3C TR", "Specificaties", "https://www.w3.org/TR/"],
+        ["W3C WebAppSec CSP", "Issues & bugs", "https://github.com/w3c/webappsec-csp/issues"],
+        ["IETF Datatracker", q || "Zoek RFC/Drafts", q ? `https://datatracker.ietf.org/doc/search?name=${enc}` : "https://datatracker.ietf.org/"],
+        ["IETF RFC Errata", "Errata", "https://www.rfc-editor.org/errata.php"],
+        ["Lean 4 Issues", "leanprover/lean4", "https://github.com/leanprover/lean4/issues"]
+      ]);
+      fill("osint-bb-links", [
+        ["SIDN RDAP", q || "NL-domein", q ? `https://rdap.sidn.nl/domain/${enc}` : "https://www.sidn.nl/"],
+        ["crt.sh", q || "CT Logs", q ? `https://crt.sh/?q=%25.${enc}` : "https://crt.sh/"],
+        ["Shodan", q || "Host/IP", q ? `https://www.shodan.io/search?query=${enc}` : "https://www.shodan.io/"],
+        ["Wayback Machine", q || "Archief", q ? `https://web.archive.org/web/*/${enc}` : "https://web.archive.org/"],
+        ["NIST NVD (CVE)", q || "CVE Database", q ? `https://nvd.nist.gov/vuln/search/results?query=${enc}` : "https://nvd.nist.gov/"],
+        ["HackerOne", "Hacktivity", "https://hackerone.com/hacktivity"],
+        ["CISA KEV", "Exploited CVEs", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"]
+      ]);
+    }
+
+    function renderAudit() {
+      el("audit-badge").textContent = `Audit: ${auditTrail.length}`;
+      const tbody = el("audit-tbody"); tbody.innerHTML = "";
+      if (!auditTrail.length) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Audittrail is leeg.</td></tr>`; return; }
+      [...auditTrail].reverse().forEach(e => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="mono">${e.index}</td><td class="mono">${e.timestamp.replace("T", " ").slice(0, 19)}</td><td><span class="badge">${escapeHtml(e.action)}</span></td><td>${escapeHtml(e.details)}</td><td class="mono">${e.hash.slice(0, 16)}…</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // EVENTS
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        el("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    async function ingestAll(fileList) {
+      for (const f of Array.from(fileList || [])) await inspectFileStream(f);
+    }
+
+    el("btn-global-import").addEventListener("click", () => el("global-import-input").click());
+    el("btn-global-folder").addEventListener("click", () => el("global-folder-input").click());
+    el("stream-drop-zone").addEventListener("click", () => el("global-import-input").click());
+    el("global-import-input").addEventListener("change", async e => { await ingestAll(e.target.files); e.target.value = ""; });
+    el("global-folder-input").addEventListener("change", async e => { await ingestAll(e.target.files); e.target.value = ""; });
+    el("stream-drop-zone").addEventListener("dragover", e => { e.preventDefault(); el("stream-drop-zone").classList.add("dragover"); });
+    el("stream-drop-zone").addEventListener("dragleave", () => el("stream-drop-zone").classList.remove("dragover"));
+    el("stream-drop-zone").addEventListener("drop", async e => { e.preventDefault(); el("stream-drop-zone").classList.remove("dragover"); await ingestAll(e.dataTransfer.files); });
+    el("btn-clear-streams").addEventListener("click", () => { streams = []; renderStreams(); el("stream-detail").textContent = "Gewist."; el("stream-active-badge").textContent = "Leeg"; });
+
+    // Zwartlak events
+    el("btn-redact-load").addEventListener("click", () => el("redact-file-input").click());
+    el("redact-file-input").addEventListener("change", async e => {
+      const f = e.target.files[0];
+      if (f) { el("redact-canvas").textContent = await f.text(); updateRedactCount(); recordAudit("REDACT_LOAD", f.name); }
+      e.target.value = "";
+    });
+    el("btn-xray-toggle").addEventListener("click", () => {
+      const a = document.body.classList.toggle("xray-mode");
+      el("btn-xray-toggle").textContent = a ? "👁️ X-Ray: AAN" : "👁️ X-Ray: UIT";
+    });
+    el("btn-redact-sel").addEventListener("click", () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      const range = sel.getRangeAt(0);
+      if (!el("redact-canvas").contains(range.commonAncestorContainer)) return;
+      const text = sel.toString();
+      if (!text.trim()) return;
+      range.deleteContents();
+      range.insertNode(createMaskSpan(text, el("redact-reason").value));
+      sel.removeAllRanges();
+      updateRedactCount();
+      recordAudit("REDACT_MANUAL", `Selectie gelakt (${el("redact-reason").value})`);
+    });
+    el("btn-redact-pii").addEventListener("click", () => {
+      const rx = /(\b\d{9}\b|\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|(?:\+31|0)[\s-]?(?:6[\s-]?\d{8}|\d{2,3}[\s-]?\d{6,7})\b)/g;
+      const walker = document.createTreeWalker(el("redact-canvas"), NodeFilter.SHOW_TEXT, {
+        acceptNode: n => n.parentElement.closest(".redact-mask") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+      let hits = 0;
+      nodes.forEach(node => {
+        const val = node.nodeValue; rx.lastIndex = 0; let m, last = 0; const frag = document.createDocumentFragment();
+        while ((m = rx.exec(val)) !== null) {
+          hits++;
+          if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+          frag.appendChild(createMaskSpan(m[0], el("redact-reason").value));
+          last = m.index + m[0].length;
+        }
+        if (last > 0) { if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last))); node.parentNode.replaceChild(frag, node); }
+      });
+      if (hits) { updateRedactCount(); recordAudit("REDACT_PII", `${hits} PII-treffer(s) gelakt`); }
+    });
+    el("btn-redact-clear").addEventListener("click", () => { el("redact-canvas").textContent = ""; updateRedactCount(); });
+    el("chk-eye-1").addEventListener("change", updateFourEyes);
+    el("chk-eye-2").addEventListener("change", updateFourEyes);
+    el("btn-redact-export").addEventListener("click", () => {
+      downloadBlob(buildIrreversibleText(), "text/plain;charset=utf-8", "definitief_gelakt.txt");
+      recordAudit("REDACT_EXPORT", "Irreversibele export (.txt)");
+    });
+
+    // Overige events
+    el("btn-parse-json").addEventListener("click", analyzeRdapJson);
+    el("btn-export-rdap").addEventListener("click", () => downloadBlob(el("json-input").value, "application/json", "rdap-export.json"));
+
+    ["search-input", "filter-source", "sort-select", "chk-hide-dups"].forEach(id => { el(id).addEventListener("input", renderProvenance); el(id).addEventListener("change", renderProvenance); });
+    el("btn-export-csv").addEventListener("click", () => {
+      const rows = ["filename,docDate,sourceType,from,to"].concat(records.map(r => [r.filename, r.docDateLabel, r.sourceType, r.from, r.to].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))).join("\n");
+      downloadBlob(rows, "text/csv;charset=utf-8", "goija-provenance.csv");
+    });
+
+    el("btn-add-tl").addEventListener("click", () => {
+      const dt = el("tl-dt").value.trim(), desc = el("tl-desc").value.trim();
+      if (!dt || !desc) return;
+      timeline.push({ dt, type: el("tl-type").value.trim() || "Event", desc, files: el("tl-file").value.trim() || "—" });
+      timeline.sort((a, b) => a.dt.localeCompare(b.dt));
+      el("tl-dt").value = ""; el("tl-type").value = ""; el("tl-desc").value = ""; el("tl-file").value = "";
+      renderTimeline();
+      recordAudit("TIMELINE_ADD", `${dt}: ${desc}`);
+    });
+
+    el("btn-extract-iocs").addEventListener("click", extractIOCs);
+    el("btn-defang").addEventListener("click", () => { el("ioc-output").textContent = el("ioc-output").textContent.replace(/https?:\/\//gi, "hxxps[://]").replace(/\./g, "[.]").replace(/@/g, "[@]"); });
+    el("btn-refang").addEventListener("click", () => { el("ioc-output").textContent = el("ioc-output").textContent.replace(/hxxp(s?)\[:\/\/\]/gi, "http$1://").replace(/\[\.\]/g, ".").replace(/\[@\]/g, "@"); });
+    el("btn-copy-iocs").addEventListener("click", () => navigator.clipboard?.writeText(el("ioc-output").textContent).catch(() => {}));
+    el("btn-parse-headers").addEventListener("click", analyzeEmailHeaders);
+    el("btn-clear-headers").addEventListener("click", () => { el("header-input").value = ""; el("header-output").textContent = ""; });
+    el("btn-convert-ts").addEventListener("click", () => convertTimestamp(el("ts-input").value));
+    el("btn-now-ts").addEventListener("click", () => { const n = Math.floor(Date.now() / 1000); el("ts-input").value = n; convertTimestamp(n); });
+
+    el("btn-verify-lean").addEventListener("click", verifyLean);
+    el("btn-download-lean").addEventListener("click", () => downloadBlob(el("lean-editor").value, "text/plain;charset=utf-8", el("lean-filename").value || "spec.lean"));
+    el("btn-lean-server").addEventListener("click", async () => {
+      try { const r = await fetch(el("lean-server-url").value.trim(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: el("lean-editor").value }) }); el("lean-infoview").textContent = await r.text(); }
+      catch (e) { el("lean-infoview").textContent = `Geen lokale Lean-server bereikbaar (${e.message}).`; }
+    });
+
+    el("btn-wa-scan").addEventListener("click", runWebAudit);
+    el("btn-bt-sigma").addEventListener("click", () => {
+      const d = el("sigma-domain").value.trim();
+      if (!d) return;
+      el("bt-output").textContent = `title: Watchlist (${d})\nstatus: experimental\nlogsource:\n  category: dns\ndetection:\n  selection:\n    query|endswith: '${d}'\n  condition: selection\nlevel: informational`;
+    });
+
+    ["c-av","c-ac","c-pr","c-ui","c-s","c-c","c-i","c-a"].forEach(id => el(id).addEventListener("change", calcCvss));
+    document.querySelectorAll("[data-rt]").forEach(b => b.addEventListener("click", () => {
+      const v = el("rt-input").value, o = el("rt-output");
+      try {
+        const m = b.dataset.rt;
+        if (m === "b64e") o.textContent = utf8ToB64(v);
+        else if (m === "b64d") o.textContent = b64ToUtf8(v);
+        else if (m === "urle") o.textContent = encodeURIComponent(v);
+        else if (m === "urld") o.textContent = decodeURIComponent(v);
+        else if (m === "jwt") { const [h, p] = v.trim().split("."); o.textContent = `HEADER:\n${JSON.stringify(JSON.parse(b64ToUtf8(h)), null, 2)}\n\nPAYLOAD:\n${JSON.stringify(JSON.parse(b64ToUtf8(p)), null, 2)}`; }
+      } catch (e) { o.textContent = `Fout: ${e.message}`; }
+    }));
+
+    el("btn-inspect-dom").addEventListener("click", () => runBrowserInspector("dom"));
+    el("btn-inspect-storage").addEventListener("click", () => runBrowserInspector("storage"));
+    el("btn-inspect-perf").addEventListener("click", () => runBrowserInspector("perf"));
+    el("btn-update-trackers").addEventListener("click", renderTrackers);
+    el("btn-font-toggle").addEventListener("click", () => document.body.classList.toggle("large-font"));
+
+    el("btn-export-all").addEventListener("click", () => {
+      downloadBlob(JSON.stringify({ exportedAt: new Date().toISOString(), streams, records, timeline, auditTrail }, null, 2), "application/json", "goija-suite-export.json");
+    });
+
+    el("btn-verify-audit").addEventListener("click", async () => {
+      await auditQueue;
+      for (let i = 0; i < auditTrail.length; i++) {
+        const e = auditTrail[i], prev = i === 0 ? "0".repeat(64) : auditTrail[i - 1].hash;
+        if (e.prevHash !== prev || e.hash !== await hashHex("SHA-256", `${e.index}|${e.timestamp}|${e.action}|${e.details}|${prev}`)) {
+          el("audit-status").className = "finding high"; el("audit-status").textContent = `⚠ Hash-fout bij regel #${e.index}`; return;
+        }
+      }
+      el("audit-status").className = "finding clean"; el("audit-status").textContent = `✓ Alle ${auditTrail.length} regels geverifieerd.`;
+    });
+
+    el("btn-export-audit").addEventListener("click", () => downloadBlob(JSON.stringify(auditTrail, null, 2), "application/json", "goija-audittrail.json"));
+    el("btn-wipe-audit").addEventListener("click", async () => { await auditQueue; auditTrail = []; renderAudit(); el("audit-status").textContent = "✓ Audittrail gewist."; });
+
+    el("btn-wipe-all").addEventListener("click", async () => {
+      await auditQueue;
+      streams = []; records = []; timeline = []; auditTrail = [];
+      el("stream-detail").textContent = "Schone werkruimte. Alles gewist.";
+      el("stream-active-badge").textContent = "Leeg";
+      el("redact-canvas").textContent = ""; el("chk-eye-1").checked = false; el("chk-eye-2").checked = false; updateRedactCount(); updateFourEyes();
+      el("json-input").value = ""; el("rdap-summary").textContent = "Leeg."; el("rdap-dnssec-badge").textContent = "Geen data";
+      el("lean-filename").value = ""; el("lean-editor").value = ""; el("lean-infoview").textContent = "Leeg."; el("lean-status-badge").textContent = "Leeg";
+      el("ioc-input").value = ""; el("ioc-output").textContent = ""; el("ioc-count-badge").textContent = "0 items";
+      el("header-input").value = ""; el("header-output").textContent = "";
+      el("ts-input").value = ""; el("ts-output").textContent = "";
+      el("wa-headers").value = ""; el("wa-results").innerHTML = "";
+      el("sigma-domain").value = ""; el("bt-output").textContent = "";
+      el("rt-input").value = ""; el("rt-output").textContent = "";
+      el("tracker-query").value = "";
+      el("audit-status").textContent = "✓ Alle gegevens en logs gewist.";
+      renderStreams(); renderProvenance(); renderTimeline(); renderTrackers(); renderAudit();
+    });
+
+    // Schone initialisatie (0 voorbeelddossiers, 0 vooringevulde domeinen)
+    renderStreams();
+    renderProvenance();
+    renderTimeline();
+    calcCvss();
+    runBrowserInspector("dom");
+    renderTrackers();
+    renderAudit();
+  </script>
+</body>
+</html>
